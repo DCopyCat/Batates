@@ -1,5 +1,6 @@
 use bevy::prelude::*;
 
+/// Spawns the app's single 2D camera at startup.
 pub struct CameraPlugin;
 
 impl Plugin for CameraPlugin {
@@ -13,6 +14,7 @@ impl Plugin for CameraPlugin {
 #[derive(Component)]
 pub struct PrimaryCamera;
 
+/// Spawns the 2D camera tagged with [`PrimaryCamera`].
 pub(crate) fn spawn_camera(mut commands: Commands) {
     commands.spawn((Camera2d, PrimaryCamera));
 }

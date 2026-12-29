@@ -1,15 +1,15 @@
 # Batates
 
-A desktop pet, written in Rust with Bevy.
+Batates is a desktop pet app written in Rust with Bevy.
 
 ## Platform support
 
-| Platform | Status | Interaction |
-|---|---|---|
-| macOS | Working | Full |
-| Windows | Builds and is lint-clean; not yet run on hardware | Full |
-| Linux (Wayland) | Working on a single output, at scale 1 | Pet-only |
-| Linux (X11) | Not supported | |
+| Platform        | Status                                            | Interaction |
+| --------------- | ------------------------------------------------- | ----------- |
+| macOS           | Working                                           | Full        |
+| Windows         | Builds and is lint-clean; not yet run on hardware | Full        |
+| Linux (Wayland) | Working on a single output, at scale 1            | Pet-only    |
+| Linux (X11)     | Not supported                                     | -           |
 
 Interaction comes in two tiers, because the platforms genuinely differ:
 
@@ -31,6 +31,13 @@ has declined to implement since 2019.
 Batates checks for the protocol at startup and exits with an explanation rather
 than failing obscurely. Known-working compositors: Sway, Hyprland, river, niri,
 KDE Plasma 6 (KWin), COSMIC.
+
+## Requirements
+
+Rust 1.95 or newer (edition 2024). On Linux, the build also needs these
+development packages (Debian/Ubuntu names, as used in CI): `libwayland-dev`,
+`libxkbcommon-dev`, `libudev-dev`, `libasound2-dev`, `pkg-config`,
+`libgtk-3-dev`, `libayatana-appindicator3-dev`, `libxdo-dev`.
 
 ## Running
 
@@ -75,12 +82,14 @@ A skin is a directory holding `sheet.png` and `skin.ron`. The sheet is a strict
 and transition weights all come from the manifest, so a skin needs no code.
 
 The koala is built into the binary. User skins live beside the config, in
-`skins/<name>/`, and are selected with `skin = "<name>"`.
+`skins/<name>/`, and are selected with `skin = "<name>"`. `assets/skins/panda`
+is a bundled example of a user skin: copy it into your `skins/` folder and set
+`skin = "panda"`.
 
 Build one from a folder of `<state>_<frame>.png` files:
 
 ```sh
-python3 scripts/make_sprite.py assets/koala --out assets/skins/koala
+python3 scripts/make_sprite.py <frames-dir> --out <skin-dir>
 ```
 
 Every state must be present, and every state must have at least one transition
@@ -94,13 +103,19 @@ cargo clippy --all-targets
 cargo fmt --all
 ```
 
-The codebase splits into pure logic and plumbing:
+The app is structured as Bevy plugins in `src/`. The codebase splits into pure
+logic and plumbing:
 
 - `src/core/` - gameplay as pure functions. No windowing, no OS calls, no
   wall-clock time, no `cfg(target_os)`. This is what the tests cover.
 - `src/platform/` - the window and the pointer, one backend per platform.
 - `src/pet.rs` - Bevy systems moving data between the two.
 - `src/config/`, `src/skin/` - parsing and validating files into typed values.
+- `src/shell/` - the tray icon, single-instance IPC (`--quit`) and shutdown.
+
+`packaging/` holds the macOS `Info.plist` and the Linux `.desktop` file, and
+`examples/wayland_transparency_probe.rs` is a standalone probe for the Wayland
+overlay's transparency.
 
 ## Known issues
 

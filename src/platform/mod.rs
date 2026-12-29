@@ -13,8 +13,8 @@
 //! Gameplay reads those resources and never asks which backend produced them,
 //! so no system in `core` or `pet` is `cfg`-gated.
 //!
-//! Two backends are planned. The desktop one below covers macOS and Windows. A
-//! Wayland one must bypass winit entirely, because always-on-top, surface
+//! There are two backends. The desktop one covers macOS and Windows. The
+//! Wayland one bypasses winit entirely, because always-on-top, surface
 //! positioning and partial click-through are only reachable through
 //! `zwlr_layer_shell_v1`, which winit does not implement.
 

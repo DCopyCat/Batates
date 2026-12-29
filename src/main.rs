@@ -94,6 +94,9 @@ fn load_config_or_exit() -> Config {
     }
 }
 
+/// Bevy's default plugins, tuned for a transparent pixel-art overlay: nearest
+/// filtering keeps sprites crisp, the window comes from the platform backend,
+/// and assets load unprocessed because no asset pipeline step is needed.
 fn setup_plugins() -> PluginGroupBuilder {
     DefaultPlugins
         .set(ImagePlugin::default_nearest())
